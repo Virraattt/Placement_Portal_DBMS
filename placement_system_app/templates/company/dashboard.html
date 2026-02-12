@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+	<h2>Company Dashboard</h2>
+	<a class="btn btn-outline-secondary" href="/company/requirements">Post Requirement</a>
+</div>
+
+<div class="row">
+	<div class="col-md-8">
+		<div class="card mb-3">
+			<div class="card-body">
+				<h5 class="card-title">Open Requirements</h5>
+				<p class="card-text">Manage internships and placement drives.</p>
+			</div>
+		</div>
+	</div>
+	<div class="col-md-4">
+		<div class="card">
+			<div class="card-body">
+				<h6 class="card-title">Quick Actions</h6>
+				<a class="btn btn-primary w-100 mb-2" href="#">View Applicants</a>
+				<a class="btn btn-outline-secondary w-100" href="#">Settings</a>
+			</div>
+		</div>
+	</div>
+</div>
+
+{% endblock %}

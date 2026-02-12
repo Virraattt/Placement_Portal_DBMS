@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.db
+.env
+.env.*
+*.sqlite3
+.DS_Store
+Thumbs.db
+.vscode/
+*.log
+placement_system_app/__pycache__/
+placement_system_app/*.pyc
+.idea/
