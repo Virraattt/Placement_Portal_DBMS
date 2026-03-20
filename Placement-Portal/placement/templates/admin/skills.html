@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Skills - Campus Placement Management{% endblock %}
+
+{% block page_header %}
+<div class="d-flex justify-content-between align-items-start mb-4">
+    <div>
+        <h1 class="page-title">Manage Skills</h1>
+        <p class="page-subtitle">View and manage technical skills</p>
+    </div>
+    <a href="{{ url_for('skills.create_skill') }}" class="btn btn-primary rounded-pill px-4 shadow-sm rounded-pill px-4 shadow-sm">
+        <i class="bi bi-plus-circle"></i> Add Skill
+    </a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="card-panel mb-4">
+        <div class="panel-header border-bottom-0 pb-0">
+            <h5 class="panel-title fw-semibold mb-0">
+                <i class="bi bi-table"></i>
+                Skills List
+            </h5>
+        </div>
+        <div class="panel-body">
+            {% if skills %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Skill ID</th>
+                                <th>Skill Name</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for skill in skills %}
+                                <tr>
+                                    <td>
+                                        <span class="badge bg-warning">{{ skill.skill_id }}</span>
+                                    </td>
+                                    <td>{{ skill.skill_name }}</td>
+                                    <td>
+                                        <a href="{{ url_for('skills.edit_skill', skill_id=skill.skill_id) }}" class="btn btn-sm btn-primary">
+                                            <i class="bi bi-pencil"></i> Edit
+                                        </a>
+                                        <form method="POST" action="{{ url_for('skills.delete_skill', skill_id=skill.skill_id) }}" style="display: inline;">
+                                            <button type="submit" class="btn btn-sm btn-danger" onclick="return confirmDelete('skill')">
+                                                <i class="bi bi-trash"></i> Delete
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="alert alert-info mb-0">
+                    <i class="bi bi-info-circle"></i>
+                    No skills found. <a href="{{ url_for('skills.create_skill') }}" class="alert-link">Create one now</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

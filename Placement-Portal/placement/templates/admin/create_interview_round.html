@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Add Interview Round - Campus Placement Management{% endblock %}
+
+{% block page_header %}
+<div class="mb-4">
+    <h1 class="page-title">Add Interview Round</h1>
+    <p class="page-subtitle">Create a new interview round for a company</p>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card-panel mb-4">
+                <div class="panel-header border-bottom-0 pb-0">
+                    <h5 class="panel-title fw-semibold mb-0">
+                        <i class="bi bi-chat-dots"></i>
+                        Interview Round Information
+                    </h5>
+                </div>
+                <div class="panel-body">
+                    <form method="POST">
+                        <div class="mb-3">
+                            <label for="round_name" class="form-label">Round Name</label>
+                            <input type="text" class="form-control" id="round_name" name="round_name" required placeholder="e.g., Written Test, Technical Interview, etc.">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="company_id" class="form-label">Company</label>
+                            <select class="form-select" id="company_id" name="company_id" required>
+                                <option value="">Select a company</option>
+                                {% for company in companies %}
+                                    <option value="{{ company.company_id }}">{{ company.company_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary rounded-pill px-4 shadow-sm rounded-pill px-4 shadow-sm flex-grow-1">
+                                <i class="bi bi-check-circle"></i> Create Round
+                            </button>
+                            <a href="{{ url_for('interview_rounds.interview_rounds') }}" class="btn btn-secondary flex-grow-1">
+                                <i class="bi bi-x-circle"></i> Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Placements - Campus Placement Management{% endblock %}
+
+{% block page_header %}
+<div class="d-flex justify-content-between align-items-start mb-4">
+    <div>
+        <h1 class="page-title">Placement Results</h1>
+        <p class="page-subtitle">View and manage placement outcomes</p>
+    </div>
+    <a href="{{ url_for('placements.create_placement') }}" class="btn btn-primary rounded-pill px-4 shadow-sm rounded-pill px-4 shadow-sm">
+        <i class="bi bi-plus-circle"></i> Record Placement
+    </a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="card-panel mb-4">
+        <div class="panel-header border-bottom-0 pb-0">
+            <h5 class="panel-title fw-semibold mb-0">
+                <i class="bi bi-table"></i>
+                Placements List
+            </h5>
+        </div>
+        <div class="panel-body">
+            {% if placements %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Result ID</th>
+                                <th>Student Name</th>
+                                <th>Company</th>
+                                <th>Rank</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for placement in placements %}
+                                <tr>
+                                    <td>
+                                        <span class="badge bg-dark">{{ placement.result_id }}</span>
+                                    </td>
+                                    <td>{{ placement.student_name }}</td>
+                                    <td>{{ placement.company_name }}</td>
+                                    <td>{{ placement.rank_no }}</td>
+                                    <td>
+                                        <span class="badge bg-{% if placement.status == 'Placed' %}success{% elif placement.status == 'Pending' %}warning{% else %}secondary{% endif %}">
+                                            {{ placement.status }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <form method="POST" action="{{ url_for('placements.delete_placement', result_id=placement.result_id) }}" style="display: inline;">
+                                            <button type="submit" class="btn btn-sm btn-danger" onclick="return confirmDelete('placement')">
+                                                <i class="bi bi-trash"></i> Delete
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="alert alert-info mb-0">
+                    <i class="bi bi-info-circle"></i>
+                    No placements recorded. <a href="{{ url_for('placements.create_placement') }}" class="alert-link">Record one now</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

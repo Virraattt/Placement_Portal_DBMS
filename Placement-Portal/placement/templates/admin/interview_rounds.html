@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Interview Rounds - Campus Placement Management{% endblock %}
+
+{% block page_header %}
+<div class="d-flex justify-content-between align-items-start mb-4">
+    <div>
+        <h1 class="page-title">Interview Rounds</h1>
+        <p class="page-subtitle">Manage interview rounds for companies</p>
+    </div>
+    <a href="{{ url_for('interview_rounds.create_interview_round') }}" class="btn btn-primary rounded-pill px-4 shadow-sm rounded-pill px-4 shadow-sm">
+        <i class="bi bi-plus-circle"></i> Add Round
+    </a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="card-panel mb-4">
+        <div class="panel-header border-bottom-0 pb-0">
+            <h5 class="panel-title fw-semibold mb-0">
+                <i class="bi bi-table"></i>
+                Interview Rounds List
+            </h5>
+        </div>
+        <div class="panel-body">
+            {% if rounds %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Round ID</th>
+                                <th>Round Name</th>
+                                <th>Company</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for round in rounds %}
+                                <tr>
+                                    <td>
+                                        <span class="badge bg-info">{{ round.round_id }}</span>
+                                    </td>
+                                    <td>{{ round.round_name }}</td>
+                                    <td>{{ round.company_name }}</td>
+                                    <td>
+                                        <form method="POST" action="{{ url_for('interview_rounds.delete_interview_round', round_id=round.round_id) }}" style="display: inline;">
+                                            <button type="submit" class="btn btn-sm btn-danger" onclick="return confirmDelete('interview round')">
+                                                <i class="bi bi-trash"></i> Delete
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="alert alert-info mb-0">
+                    <i class="bi bi-info-circle"></i>
+                    No interview rounds found. <a href="{{ url_for('interview_rounds.create_interview_round') }}" class="alert-link">Create one now</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

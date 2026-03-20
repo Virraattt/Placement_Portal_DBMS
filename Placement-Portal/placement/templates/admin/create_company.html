@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Add Company - Campus Placement Management{% endblock %}
+
+{% block page_header %}
+<div class="mb-4">
+    <h1 class="page-title">Add New Company</h1>
+    <p class="page-subtitle">Fill in the form below to add a new company</p>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card-panel mb-4">
+                <div class="panel-header border-bottom-0 pb-0">
+                    <h5 class="panel-title fw-semibold mb-0">
+                        <i class="bi bi-building"></i>
+                        Company Information
+                    </h5>
+                </div>
+                <div class="panel-body">
+                    <form method="POST">
+                        <div class="mb-3">
+                            <label for="company_name" class="form-label">Company Name</label>
+                            <input type="text" class="form-control" id="company_name" name="company_name" required placeholder="Enter company name">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="min_cgpa" class="form-label">Minimum CGPA Required</label>
+                            <input type="number" class="form-control" id="min_cgpa" name="min_cgpa" step="0.01" min="0" max="10" required placeholder="Enter minimum CGPA">
+                        </div>
+                        
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary rounded-pill px-4 shadow-sm rounded-pill px-4 shadow-sm flex-grow-1">
+                                <i class="bi bi-check-circle"></i> Create Company
+                            </button>
+                            <a href="{{ url_for('companies.companies') }}" class="btn btn-secondary flex-grow-1">
+                                <i class="bi bi-x-circle"></i> Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

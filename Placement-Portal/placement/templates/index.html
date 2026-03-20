@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block title %}Welcome - Campus Placement Management System{% endblock %}
+
+{% block page_header %}
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Hero Section -->
+    <div class="row mb-5">
+        <div class="col-lg-8 mx-auto text-center">
+            <div style="padding: 60px 20px; background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%); border-radius: 8px; color: white;">
+                <i class="bi bi-mortarboard" style="font-size: 60px; margin-bottom: 20px; display: block;"></i>
+                <h1 style="font-size: 40px; margin-bottom: 15px; font-weight: 700;">Campus Placement Management System</h1>
+                <p style="font-size: 18px; margin-bottom: 25px; opacity: 0.9;">Streamline your campus recruitment process with comprehensive placement management</p>
+                <a href="{{ url_for('dashboard.dashboard') }}" class="btn btn-light btn-lg" style="border-radius: 5px;">
+                    <i class="bi bi-arrow-right"></i> Go to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Features Section -->
+    <div class="row mb-5">
+        <div class="col-lg-10 mx-auto">
+            <h2 style="text-align: center; margin-bottom: 40px; font-size: 32px; color: #2c3e50;">Key Features</h2>
+            
+            <div class="row g-4">
+                <div class="col-md-6 col-lg-3">
+                    <div class="card shadow-sm h-100" style="border: none; border-top: 3px solid #3498db;">
+                        <div class="card-body text-center">
+                            <i class="bi bi-people" style="font-size: 40px; color: #3498db; margin-bottom: 15px; display: block;"></i>
+                            <h5 class="card-title">Student Management</h5>
+                            <p class="card-text text-muted">Manage student information, track academic performance, and monitor placements</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6 col-lg-3">
+                    <div class="card shadow-sm h-100" style="border: none; border-top: 3px solid #27ae60;">
+                        <div class="card-body text-center">
+                            <i class="bi bi-building" style="font-size: 40px; color: #27ae60; margin-bottom: 15px; display: block;"></i>
+                            <h5 class="card-title">Company Management</h5>
+                            <p class="card-text text-muted">Track visiting companies, manage requirements, and update recruitment details</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6 col-lg-3">
+                    <div class="card shadow-sm h-100" style="border: none; border-top: 3px solid #f39c12;">
+                        <div class="card-body text-center">
+                            <i class="bi bi-lightning" style="font-size: 40px; color: #f39c12; margin-bottom: 15px; display: block;"></i>
+                            <h5 class="card-title">Skills Tracking</h5>
+                            <p class="card-text text-muted">Manage technical skills, match students with job requirements</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6 col-lg-3">
+                    <div class="card shadow-sm h-100" style="border: none; border-top: 3px solid #9b59b6;">
+                        <div class="card-body text-center">
+                            <i class="bi bi-graph-up" style="font-size: 40px; color: #9b59b6; margin-bottom: 15px; display: block;"></i>
+                            <h5 class="card-title">Analytics & Reports</h5>
+                            <p class="card-text text-muted">Get insights with comprehensive analytics and placement statistics</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Quick Stats -->
+    <div class="row mb-5">
+        <div class="col-lg-10 mx-auto">
+            <h2 style="text-align: center; margin-bottom: 40px; font-size: 32px; color: #2c3e50;">System Overview</h2>
+            
+            <div class="row">
+                <div class="col-md-3 text-center">
+                    <h3 style="color: #3498db; font-size: 32px; font-weight: 700;">7</h3>
+                    <p style="color: #666; font-size: 16px;">Management Modules</p>
+                </div>
+                <div class="col-md-3 text-center">
+                    <h3 style="color: #27ae60; font-size: 32px; font-weight: 700;">15+</h3>
+                    <p style="color: #666; font-size: 16px;">Database Tables</p>
+                </div>
+                <div class="col-md-3 text-center">
+                    <h3 style="color: #f39c12; font-size: 32px; font-weight: 700;">Real-time</h3>
+                    <p style="color: #666; font-size: 16px;">Data Updates</p>
+                </div>
+                <div class="col-md-3 text-center">
+                    <h3 style="color: #9b59b6; font-size: 32px; font-weight: 700;">Responsive</h3>
+                    <p style="color: #666; font-size: 16px;">Design</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- CTA Section -->
+    <div class="row">
+        <div class="col-lg-10 mx-auto">
+            <div style="background-color: #f5f5f5; padding: 40px; border-radius: 8px; text-align: center;">
+                <h3 style="margin-bottom: 15px; color: #2c3e50;">Ready to Get Started?</h3>
+                <p style="color: #666; margin-bottom: 25px;">Access all features and manage your campus placement process efficiently</p>
+                <a href="{{ url_for('dashboard.dashboard') }}" class="btn btn-primary btn-lg" style="border-radius: 5px;">
+                    <i class="bi bi-speedometer2"></i> Go to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block page_header %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="page-title mb-0">CHECK BOX</h1>
+    <div class="d-flex gap-3">
+        <a href="#" class="filter-pill">Date: <span class="text-white ms-1">Now</span> <i
+                class="bi bi-chevron-down ms-1"></i></a>
+        <a href="#" class="filter-pill">Product: <span class="text-white ms-1">All</span> <i
+                class="bi bi-chevron-down ms-1"></i></a>
+        <a href="#" class="filter-pill">Profile: <span class="text-white ms-1">Admin</span> <i
+                class="bi bi-chevron-down ms-1"></i></a>
+        <a href="{{ url_for('placements.create_placement') }}" class="filter-pill text-white"
+            style="border: 1px solid rgba(255,255,255,0.2);">
+            <i class="bi bi-sliders"></i>
+        </a>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0 dashboard-page">
+    <!-- Row 1: Charts and Timeline -->
+    <div class="row g-4 mb-4">
+        <!-- CUSTOMER (Students Overview) -->
+        <div class="col-lg-4">
+            <div class="card-panel h-100 d-flex flex-column mb-0">
+                <div class="panel-header">
+                    <span>STUDENT</span>
+                    <i class="bi bi-three-dots"></i>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-6">
+                        <div class="trend-up mb-1"><i class="bi bi-triangle-fill me-1" style="font-size:0.6rem;"></i>
+                            2.4%</div>
+                        <div class="stat-value">{{ stats.total_students }}</div>
+                        <div class="stat-label text-muted" style="text-transform: none; font-size: 0.75rem;">Total Reg
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="trend-down mb-1 text-warning"><i class="bi bi-triangle-fill me-1"
+                                style="font-size:0.6rem; transform: rotate(180deg);"></i> 1.1%</div>
+                        <div class="stat-value">{{ stats.total_placements }}</div>
+                        <div class="stat-label text-muted" style="text-transform: none; font-size: 0.75rem;">Placed
+                        </div>
+                    </div>
+                </div>
+                <!-- Small Chart Placeholder -->
+                <div class="flex-grow-1" style="position: relative; min-height: 120px;">
+                    <canvas id="cgpaChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- PRODUCT (Company Overview) -->
+        <div class="col-lg-4">
+            <div class="card-panel h-100 d-flex flex-column mb-0">
+                <div class="panel-header">
+                    <span>COMPANY</span>
+                    <i class="bi bi-three-dots"></i>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-6">
+                        <div class="trend-up mb-1"><i class="bi bi-triangle-fill me-1" style="font-size:0.6rem;"></i>
+                            2.8%</div>
+                        <div class="stat-value">{{ stats.total_companies }}</div>
+                        <div class="stat-label text-muted" style="text-transform: none; font-size: 0.75rem;">Visiting
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="trend-down text-warning mb-1"><i class="bi bi-triangle-fill me-1"
+                                style="font-size:0.6rem; transform: rotate(180deg);"></i> 3.2%</div>
+                        <div class="stat-value">{{ stats.average_cgpa }}</div>
+                        <div class="stat-label text-muted" style="text-transform: none; font-size: 0.75rem;">Avg CGPA
+                        </div>
+                    </div>
+                </div>
+                <div class="flex-grow-1" style="position: relative; min-height: 120px;">
+                    <canvas id="companyChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- PROJECTS TIMELINE (Recent Placements) -->
+        <div class="col-lg-4" style="grid-row: span 2;">
+            <div class="card-panel h-100 d-flex flex-column mb-0">
+                <div class="panel-header">
+                    <span>PLACEMENTS TIMELINE</span>
+                    <i class="bi bi-three-dots"></i>
+                </div>
+                <div class="flex-grow-1 position-relative mt-2"
+                    style="max-height: 500px; overflow-y: auto; padding-right: 5px;">
+                    <!-- Vertical grid lines illusion -->
+                    <div class="position-absolute top-0 bottom-0 w-100"
+                        style="z-index: 0; pointer-events: none; display: flex; justify-content: space-between;">
+                        <div style="border-left: 1px dashed rgba(255,255,255,0.05);"></div>
+                        <div style="border-left: 1px dashed rgba(255,255,255,0.05);"></div>
+                        <div style="border-left: 1px dashed rgba(255,255,255,0.05);"></div>
+                        <div style="border-left: 1px dashed rgba(255,255,255,0.05);"></div>
+                        <div style="border-left: 1px dashed rgba(255,255,255,0.05);"></div>
+                    </div>
+
+                    <div class="position-relative" style="z-index: 1;">
+                        {% for p in recent_placements %}
+                        {% set bg_color = loop.cycle('#a3e635', '#fb923c', '#ffffff', '#3b82f6') %}
+                        {% set text_color = '#000000' if bg_color != '#3b82f6' else '#ffffff' %}
+                        <div class="d-flex align-items-center mb-4">
+                            <div class="text-white" style="font-size: 0.7rem; width: 45px; font-weight: 500;">
+                                {% if loop.index < 10 %}0{% endif %}{{ loop.index }}.10 </div>
+                                    <div class="flex-grow-1 position-relative" style="height: 32px;">
+                                        <!-- Pill shape -->
+                                        <div class="position-absolute rounded-pill d-flex align-items-center p-1" style="background-color: {{ bg_color }}; color: {{ text_color }}; 
+                                            left: {{ (loop.index0 * 15) % 40 }}%; width: {{ 60 + (loop.index0 * 5) % 30 }}%; 
+                                            top: 0; bottom: 0; min-width: 120px;">
+
+                                            <div class="rounded-circle d-flex align-items-center justify-content-center bg-white shadow-sm"
+                                                style="width: 24px; height: 24px; color: #000; font-size:0.75rem; margin-right: 8px;">
+                                                <i class="bi bi-building"></i>
+                                            </div>
+                                            <span class="fw-bold"
+                                                style="font-size: 0.75rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{
+                                                p.company_name[:12] }}</span>
+                                            <span class="ms-auto pe-2 fw-bold opacity-75" style="font-size: 0.7rem;">{{
+                                                p.rank_no }}</span>
+                                        </div>
+                                    </div>
+                            </div>
+                            {% endfor %}
+
+                            {% if not recent_placements %}
+                            <div class="text-center text-muted py-5 mt-4">No recent placements found</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mt-3 pt-3 border-top"
+                        style="border-color: rgba(255,255,255,0.05) !important;">
+                        <div class="d-flex gap-3">
+                            <div class="d-flex align-items-center gap-2" style="font-size: 0.75rem;">
+                                <span class="rounded-circle"
+                                    style="width: 8px; height: 8px; background-color: var(--accent-green);"></span>
+                                <span class="text-white">Student</span>
+                            </div>
+                            <div class="d-flex align-items-center gap-2" style="font-size: 0.75rem;">
+                                <span class="rounded-circle"
+                                    style="width: 8px; height: 8px; background-color: var(--accent-orange);"></span>
+                                <span class="text-white">Company</span>
+                            </div>
+                        </div>
+                        <div class="text-muted" style="font-size: 0.75rem;">Total: <span
+                                class="text-white fw-bold">284</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Wide BOTTOM ROW (Dept/Distribution) -->
+            <div class="col-lg-8 pe-lg-0">
+                <div class="card-panel mb-0 d-flex flex-column h-100" style="min-height: 300px;">
+                    <div class="panel-header mb-2">
+                        <span>DEPARTMENT DISTRIBUTION</span>
+                        <i class="bi bi-three-dots"></i>
+                    </div>
+                    <div class="flex-grow-1" style="position: relative; min-height: 200px;">
+                        <canvas id="deptChart"></canvas>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mt-3 pt-2">
+                        <div class="d-flex gap-4">
+                            <div class="d-flex align-items-center gap-2" style="font-size: 0.75rem;">
+                                <span class="rounded-circle"
+                                    style="width: 8px; height: 8px; background-color: #ffffff;"></span>
+                                <span class="text-white">Resources</span>
+                            </div>
+                            <div class="d-flex align-items-center gap-2" style="font-size: 0.75rem;">
+                                <span class="rounded-circle"
+                                    style="width: 8px; height: 8px; background-color: var(--accent-green);"></span>
+                                <span class="text-white">Valid</span>
+                            </div>
+                            <div class="d-flex align-items-center gap-2" style="font-size: 0.75rem;">
+                                <span class="rounded-circle"
+                                    style="width: 8px; height: 8px; background-color: var(--accent-orange);"></span>
+                                <span class="text-white">Invalid</span>
+                            </div>
+                        </div>
+                        <div class="text-muted" style="font-size: 0.75rem;">Total: <span
+                                class="text-white fw-bold">1,012</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endblock %}
+
+    {% block extra_js %}
+    <script src="{{ url_for('static', filename='js/dashboard-charts.js') }}"></script>
+    {% endblock %}
