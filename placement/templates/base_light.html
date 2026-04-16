@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <title>{% block title %}Placement Portal{% endblock %}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
+        rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard_light.css') }}">
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+    <div class="app">
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="logo">PLACEMENT</div>
+
+            <nav>
+                <a href="{{ url_for('dashboard.dashboard') }}"
+                    class="{% if request.endpoint == 'dashboard.dashboard' %}active{% endif %}">
+                    <i class="bi bi-speedometer2 me-2"></i>Dashboard
+                </a>
+                <a href="{{ url_for('students.students') }}"
+                    class="{% if request.blueprint == 'students' %}active{% endif %}">
+                    <i class="bi bi-people me-2"></i>Students
+                </a>
+                <a href="{{ url_for('companies.companies') }}"
+                    class="{% if request.blueprint == 'companies' %}active{% endif %}">
+                    <i class="bi bi-building me-2"></i>Companies
+                </a>
+                <a href="{{ url_for('placements.placements') }}"
+                    class="{% if request.blueprint == 'placements' %}active{% endif %}">
+                    <i class="bi bi-briefcase me-2"></i>Placements
+                </a>
+                <a href="{{ url_for('skills.skills') }}"
+                    class="{% if request.blueprint == 'skills' %}active{% endif %}">
+                    <i class="bi bi-star me-2"></i>Skills
+                </a>
+                <a href="{{ url_for('interview_rounds.interview_rounds') }}"
+                    class="{% if request.blueprint == 'interview_rounds' %}active{% endif %}">
+                    <i class="bi bi-mic me-2"></i>Interviews
+                </a>
+                <a href="{{ url_for('courses.courses') }}"
+                    class="{% if request.blueprint == 'courses' %}active{% endif %}">
+                    <i class="bi bi-journal-bookmark me-2"></i>Courses
+                </a>
+                <a href="{{ url_for('internships.internships') }}"
+                    class="{% if request.blueprint == 'internships' %}active{% endif %}">
+                    <i class="bi bi-building-check me-2"></i>Internships
+                </a>
+                <a href="{{ url_for('skill_tests.skill_tests') }}"
+                    class="{% if request.blueprint == 'skill_tests' %}active{% endif %}">
+                    <i class="bi bi-list-check me-2"></i>Skill Tests
+                </a>
+                <a href="{{ url_for('reports.reports') }}"
+                    class="{% if request.blueprint == 'reports' %}active{% endif %}">
+                    <i class="bi bi-bar-chart me-2"></i>Reports
+                </a>
+            </nav>
+
+            <div class="bottom">
+                <a href="#">
+                    <i class="bi bi-gear me-2"></i>Settings
+                </a>
+                <a href="#">
+                    <i class="bi bi-box-arrow-right me-2"></i>Logout
+                </a>
+            </div>
+        </aside>
+
+        <!-- MAIN -->
+        <main class="main">
+            <!-- TOPBAR -->
+            <div class="topbar d-flex align-items-center">
+                <input type="text" placeholder="Type to search across dashboard">
+                
+                <button class="btn btn-sm btn-outline-secondary ms-auto me-3 rounded-pill bg-white px-3" data-bs-toggle="modal" data-bs-target="#pageInfoModal" style="border: 1px solid #cbd5e1; box-shadow: 0 1px 2px rgba(0,0,0,0.05); font-weight: 500;">
+                    <i class="bi bi-hdd-network text-primary me-1"></i> Data Info
+                </button>
+
+                <div class="user">
+                    <span class="avatar-circle">AD</span>
+                    <div>
+                        <strong>Admin User</strong>
+                        <p>@admin</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Flash Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            {% for category, message in messages %}
+            <div class="alert alert-{{ 'danger' if category == 'danger' else 'success' if category == 'success' else 'warning' }} alert-dismissible fade show border-0"
+                role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            {% endfor %}
+            {% endif %}
+            {% endwith %}
+
+            <!-- Page Content -->
+            {% block page_header %}{% endblock %}
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    
+    <!-- SQL Debug Viewer -->
+    {% if g and g.debug_sqls %}
+    <button class="btn btn-sm text-white" style="background:#6366f1; border-color:#4f46e5; position: fixed; bottom: 20px; right: 20px; z-index: 1050; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); border-radius: 8px; padding: 0.5rem 1rem; font-weight: 500;" data-bs-toggle="modal" data-bs-target="#sqlDebugModal">
+      <i class="bi bi-database me-1"></i> View Queries ({{ g.debug_sqls | length }})
+    </button>
+    
+    <div class="modal fade" id="sqlDebugModal" tabindex="-1">
+      <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content border-0 shadow" style="background: var(--light-surface);">
+          <div class="modal-header border-bottom-0 pb-0">
+            <h5 class="modal-title fw-bold" style="color: var(--light-text);"><i class="bi bi-code-slash text-primary me-2"></i> Executed SQL Queries in this Request</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            {% for sql, params, reason in g.debug_sqls %}
+            <div class="mb-4 p-4 rounded-3" style="background: #f8fafc; border: 1px solid #e2e8f0;">
+                <h6 class="text-muted small fw-bold mb-2 text-uppercase tracking-wider">
+                    Query #{{ loop.index }} <span class="ms-2 text-secondary" style="font-weight: normal; text-transform: none; letter-spacing: normal;">— {{ reason }}</span>
+                </h6>
+                <pre class="mb-3 text-dark font-monospace" style="font-size: 0.9rem; white-space: pre-wrap;">{{ sql }}</pre>
+                {% if params %}
+                <div class="text-muted small p-2 bg-white rounded border">
+                    <strong class="d-block mb-1">Parameters ({{ params | length }}):</strong> 
+                    <code class="text-primary">{{ params }}</code>
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+    </div>
+    {% endif %}
+
+    <!-- Page Info Modal -->
+    <div class="modal fade" id="pageInfoModal" tabindex="-1">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg" style="background: #f8fafc;">
+          <div class="modal-header border-bottom-0 pb-0">
+            <h5 class="modal-title fw-bold text-secondary"><i class="bi bi-hdd-network me-2 text-primary"></i> Data Origin Flow</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body p-4">
+            <p class="text-muted small mb-4">This panel maps current URL to the exact files powering this page.</p>
+            
+            <div class="mb-3">
+                <label class="text-muted small fw-bold text-uppercase tracking-wider">Active Flask Module</label>
+                <div class="p-2 mt-1 bg-white rounded border font-monospace text-dark d-flex align-items-center shadow-sm" style="font-size:0.95rem;">
+                    Blueprint: <strong class="text-primary ms-2">{{ request.blueprint if request.blueprint else 'Application Core' }}</strong>
+                </div>
+            </div>
+            
+            <div class="mb-3">
+                <label class="text-muted small fw-bold text-uppercase tracking-wider">Python Logic Backend</label>
+                {% set py_file = 'placement/routes/' + request.blueprint + '.py' if request.blueprint else 'app.py' %}
+                <div class="p-2 mt-1 bg-white rounded border font-monospace text-success shadow-sm">
+                    <i class="bi bi-file-earmark-code me-2"></i> {{ py_file }}
+                </div>
+            </div>
+            
+            <div class="mb-3">
+                <label class="text-muted small fw-bold text-uppercase tracking-wider">Jinja HTML Template</label>
+                {% set html_file = 'placement/templates/admin/' + request.endpoint.split('.')[-1] + '.html' if request.endpoint else 'base_light.html' %}
+                <div class="p-2 mt-1 bg-white rounded border font-monospace text-danger shadow-sm">
+                    <i class="bi bi-filetype-html me-2"></i> {{ html_file }}
+                </div>
+            </div>
+            
+            <div class="mb-2">
+                <label class="text-muted small fw-bold text-uppercase tracking-wider">Primary Database Table</label>
+                {% set ds_table = request.blueprint if request.blueprint else 'System Setup' %}
+                <div class="p-2 mt-1 bg-white rounded border font-monospace" style="color: #6366f1; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+                    <i class="bi bi-database me-2"></i> {{ ds_table }}
+                </div>
+                <small class="text-muted fst-italic mt-2 d-block">* Actual executed queries handle joined data. Click "View Queries" to see raw SQL.</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {% block extra_js %}{% endblock %}
+</body>
+
+</html>

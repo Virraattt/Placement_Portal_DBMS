@@ -1,0 +1,124 @@
+{% extends "base_light.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block page_header %}
+<div class="d-flex justify-content-between align-items-start mb-4">
+    <div>
+        <h1 class="page-title-light">Analytics Dashboard</h1>
+        <p class="page-subtitle-light">Overview of placement statistics</p>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="app">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="logo">CRUPT</div>
+
+        <nav>
+            <a href="{{ url_for('dashboard.dashboard') }}" class="active">Analytics</a>
+            <a href="{{ url_for('students.students') }}">Students</a>
+            <a href="{{ url_for('courses.courses') }}">Courses</a>
+            <a href="{{ url_for('companies.companies') }}">Companies</a>
+            <a href="{{ url_for('internships.internships') }}">Internships</a>
+            <a href="{{ url_for('placements.placements') }}">Placements</a>
+            <a href="{{ url_for('skills.skills') }}">Skills</a>
+            <a href="{{ url_for('skill_tests.skill_tests') }}">Tests</a>
+            <a href="{{ url_for('interview_rounds.interview_rounds') }}">Interviews</a>
+            <a href="{{ url_for('reports.reports') }}">Reports</a>
+        </nav>
+
+        <div class="bottom">
+            <a href="#">Support</a>
+            <a href="#">Feedback</a>
+        </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main">
+        <!-- TOPBAR -->
+        <div class="topbar">
+            <input type="text" placeholder="Type to search across dashboard">
+
+            <div class="user">
+                <span>CS</span>
+                <div>
+                    <strong>Crupt Support</strong>
+                    <p>johndoe960@gmail.com</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- HEADER CARDS -->
+        <section class="overview">
+            <div class="card stat-card">
+                <h3>Placed Students</h3>
+                <h2>{{ stats.total_placements if stats.total_placements else '74' }}</h2>
+            </div>
+            <div class="card stat-card">
+                <h3>Total Company Visits</h3>
+                <h2>{{ stats.total_companies if stats.total_companies else '74' }}</h2>
+            </div>
+            <div class="card stat-card">
+                <h3>Application per Company</h3>
+                <h2>{{ stats.average_applications if stats.average_applications else '74' }}</h2>
+            </div>
+        </section>
+
+        <!-- ANALYTICS -->
+        <section class="analytics">
+            <div class="card">
+                <h3>Department Analytics</h3>
+                <div class="chart-container">
+                    <canvas id="deptChart"></canvas>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Total Students</h3>
+                <div class="circle-chart">
+                    <canvas id="totalStudentsChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- TABLE -->
+        <section class="table-section card">
+            <h3>Recent Placements</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Company</th>
+                        <th>Position</th>
+                        <th>Student</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if recent_placements %}
+                    {% for p in recent_placements[:5] %}
+                    <tr>
+                        <td>{{ p.company_name }}</td>
+                        <td>{{ p.position }}</td>
+                        <td>{{ p.student_name }}</td>
+                        <td>{{ p.placement_date.strftime('%Y-%m-%d') if p.placement_date else 'N/A' }}</td>
+                        <td><span class="status-badge success">Placed</span></td>
+                    </tr>
+                    {% endfor %}
+                    {% else %}
+                    <tr>
+                        <td colspan="5" style="text-align: center; color: #888;">No recent placements</td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </section>
+    </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/dashboard_light.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,111 @@
+{% extends "base_light.html" %}
+
+{% block title %}Interview Rounds{% endblock %}
+
+{% block page_header %}
+<div class="d-flex justify-content-between align-items-start mb-4">
+    <div>
+        <h2 class="page-title-light">Interview Rounds</h2>
+        <p class="page-subtitle-light">Manage interview rounds for companies</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('debug.live_view', table_name='placement_status') }}" class="btn-sm-light btn-outline-info text-decoration-none">
+            <i class="bi bi-database-check"></i> Latest Inserted Data
+        </a>
+        <a href="{{ url_for('interview_rounds.create_interview_round') }}" class="btn-primary-light">
+            <i class="bi bi-plus-circle"></i> Add Round
+        </a>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="content-wrapper-light">
+    <!-- Search and Sort Form -->
+    <div class="card-light mb-4">
+        <form method="GET" action="{{ url_for('interview_rounds.interview_rounds') }}" class="d-flex align-items-center gap-2">
+            <input type="text" name="q" class="form-control-light flex-grow-1"
+                   placeholder="Search rounds by student or round name…" value="{{ search_query }}">
+            
+            <select name="sort_by" class="form-select-light" style="width: auto;">
+                <option value="status_id" {% if sort_by == 'status_id' %}selected{% endif %}>Sort by ID</option>
+                <option value="student_name" {% if sort_by == 'student_name' %}selected{% endif %}>Sort by Student</option>
+                <option value="round_name" {% if sort_by == 'round_name' %}selected{% endif %}>Sort by Round</option>
+                <option value="interview_date" {% if sort_by == 'interview_date' %}selected{% endif %}>Sort by Date</option>
+                <option value="status" {% if sort_by == 'status' %}selected{% endif %}>Sort by Status</option>
+            </select>
+            <select name="order" class="form-select-light" style="width: auto;">
+                <option value="desc" {% if order == 'desc' %}selected{% endif %}>Descending</option>
+                <option value="asc" {% if order == 'asc' %}selected{% endif %}>Ascending</option>
+            </select>
+
+            <button type="submit" class="btn-primary-light">
+                <i class="bi bi-search me-1"></i>Apply
+            </button>
+            {% if search_query or sort_by != 'status_id' or order != 'desc' %}
+            <a href="{{ url_for('interview_rounds.interview_rounds') }}" class="btn-link-light">Clear</a>
+            {% endif %}
+        </form>
+    </div>
+
+    <div class="card-light mb-4">
+        <h5 class="card-title-light mb-3">
+            <i class="bi bi-table"></i> Interview Rounds List
+        </h5>
+        {% if rounds %}
+        <div class="table-responsive">
+            <table class="table-light">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Student</th>
+                        <th>Round</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                        <th>Feedback</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for round in rounds %}
+                    <tr>
+                        <td>
+                            <span class="badge-light">{{ round.round_id }}</span>
+                        </td>
+                        <td>{{ round.student_name }}</td>
+                        <td>{{ round.round_name }}</td>
+                        <td>{{ round.interview_date or '—' }}</td>
+                        <td>
+                            <span class="status-badge {{
+                                'success' if round.status in ['selected','offered']
+                                else 'danger' if round.status in ['rejected']
+                                else 'warning' }}">
+                                {{ round.status|title }}
+                            </span>
+                        </td>
+                        <td>{{ round.feedback or '—' }}</td>
+                        <td>
+                            <form method="POST"
+                                action="{{ url_for('interview_rounds.delete_interview_round', status_id=round.round_id) }}"
+                                style="display: inline;">
+                                <button type="submit" class="btn-sm-light btn-danger"
+                                    onclick="return confirmDelete('interview round')">
+                                    <i class="bi bi-trash"></i> Delete
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="alert-info-light mb-0">
+            <i class="bi bi-info-circle"></i>
+            No interview rounds found. <a href="{{ url_for('interview_rounds.create_interview_round') }}"
+                class="alert-link-light">Create one now</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

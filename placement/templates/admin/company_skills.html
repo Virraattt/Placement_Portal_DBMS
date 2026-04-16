@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Company Skills — {{ company.company_name }}{% endblock %}
+
+{% block page_header %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h4 class="fw-bold text-white mb-0">
+      <i class="bi bi-gear me-2 text-warning"></i>{{ company.company_name }} — Required Skills
+    </h4>
+    <p class="text-muted small mb-0">Min CGPA: {{ company.min_cgpa }} | {{ skills_required|length }} skill(s) required</p>
+  </div>
+  <a href="{{ url_for('companies.companies') }}" class="btn btn-sm btn-outline-secondary">
+    <i class="bi bi-arrow-left me-1"></i>Back to Companies
+  </a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+  <!-- Current required skills -->
+  <div class="col-lg-7 mb-4">
+    <div class="card border-0 shadow-sm" style="background:#1a1f2e;">
+      <div class="card-header" style="border-bottom:1px solid #2d3748;">
+        <span class="fw-semibold text-white">Required Skills</span>
+      </div>
+      <div class="card-body p-0">
+        {% if skills_required %}
+        <table class="table table-dark table-hover mb-0">
+          <thead><tr><th>Skill</th><th>Category</th><th>Level</th><th>Action</th></tr></thead>
+          <tbody>
+          {% for sk in skills_required %}
+          <tr>
+            <td class="fw-semibold">{{ sk.skill_name }}</td>
+            <td><span class="badge bg-secondary">{{ sk.category or '—' }}</span></td>
+            <td>
+              <div class="progress" style="height:6px;width:80px;">
+                <div class="progress-bar bg-success" style="width:{{ (sk.required_level / 5 * 100)|int }}%"></div>
+              </div>
+              <small class="text-muted">{{ sk.required_level }}/5</small>
+            </td>
+            <td>
+              <form method="POST"
+                    action="{{ url_for('companies.remove_company_skill', company_id=company.company_id, skill_id=sk.skill_id) }}"
+                    style="display:inline;">
+                <button type="submit" class="btn btn-xs btn-outline-danger btn-sm">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <p class="text-muted text-center py-4">No skills added yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Add skill -->
+  <div class="col-lg-5">
+    <div class="card border-0 shadow-sm" style="background:#1a1f2e;">
+      <div class="card-header" style="border-bottom:1px solid #2d3748;">
+        <span class="fw-semibold text-white">Add Required Skill</span>
+      </div>
+      <div class="card-body">
+        <form method="POST" action="{{ url_for('companies.add_company_skill', company_id=company.company_id) }}">
+          <div class="mb-3">
+            <label class="form-label text-muted">Skill</label>
+            <select name="skill_id" class="form-select bg-dark text-white border-secondary" required>
+              <option value="">— Select Skill —</option>
+              {% for sk in all_skills %}
+              <option value="{{ sk.skill_id }}">{{ sk.skill_name }}{% if sk.category %} ({{ sk.category }}){% endif %}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label text-muted">Required Level (1–5)</label>
+            <input type="number" name="required_level" class="form-control bg-dark text-white border-secondary"
+                   min="1" max="5" value="3" required>
+          </div>
+          <button type="submit" class="btn btn-warning w-100">
+            <i class="bi bi-plus-lg me-1"></i>Add Skill
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

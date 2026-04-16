@@ -1,0 +1,263 @@
+<!-- Database Info Modal -->
+<div class="modal fade" id="dbInfoModal" tabindex="-1" aria-labelledby="dbInfoModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="dbInfoModalLabel">
+                    <i class="bi bi-database-check me-2"></i>Database Information
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6><i class="bi bi-table me-2"></i>Primary Table</h6>
+                        <div class="alert alert-info">
+                            <strong>{{ db_info.table_name }}</strong>
+                            <br><small>{{ db_info.table_description }}</small>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <h6><i class="bi bi-diagram-3 me-2"></i>Related Tables</h6>
+                        <ul class="list-group list-group-flush">
+                            {% for table in db_info.related_tables %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <span><code>{{ table.name }}</code></span>
+                                <small class="text-muted">{{ table.purpose }}</small>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="mt-4">
+                    <h6><i class="bi bi-columns-gap me-2"></i>Table Structure</h6>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Column</th>
+                                    <th>Type</th>
+                                    <th>Constraints</th>
+                                    <th>Description</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for column in db_info.columns %}
+                                <tr>
+                                    <td><code>{{ column.name }}</code></td>
+                                    <td><span class="badge bg-secondary">{{ column.type }}</span></td>
+                                    <td>
+                                        {% if column.constraints %}
+                                            {% for constraint in column.constraints %}
+                                                <span class="badge bg-{{ 'primary' if constraint == 'PRIMARY KEY' else 'success' if constraint == 'FOREIGN KEY' else 'warning' }}">{{ constraint }}</span>
+                                            {% endfor %}
+                                        {% endif %}
+                                    </td>
+                                    <td><small>{{ column.description }}</small></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <h6><i class="bi bi-shield-check me-2"></i>Data Integrity</h6>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <strong>Primary Key:</strong> {{ db_info.primary_key }}<br>
+                            <strong>Foreign Keys:</strong> 
+                            {% for fk in db_info.foreign_keys %}
+                                <code>{{ fk.column }}</code> → <code>{{ fk.references_table }}.{{ fk.references_column }}</code><br>
+                            {% endfor %}
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Indexes:</strong> {{ db_info.indexes|join(', ') or 'None' }}<br>
+                            <strong>Constraints:</strong> {{ db_info.constraints|length }} active
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <h6><i class="bi bi-code-slash me-2"></i>Sample Query</h6>
+                    <div class="bg-light p-3 rounded">
+                        <pre><code>{{ db_info.sample_query }}</code></pre>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <a href="{{ url_for('debug.live_view', table_name=db_info.table_name) }}" 
+                   class="btn btn-primary" target="_blank">
+                    <i class="bi bi-eye me-2"></i>View Live Data
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Auto-populate modal based on current page
+document.addEventListener('DOMContentLoaded', function() {
+    // Database information for different pages
+    const dbInfo = {
+        'courses': {
+            table_name: 'courses',
+            table_description: 'Stores information about academic courses offered by departments',
+            related_tables: [
+                {name: 'departments', purpose: 'Course department info'},
+                {name: 'student_courses', purpose: 'Student enrollments'}
+            ],
+            columns: [
+                {name: 'course_id', type: 'INT', constraints: ['PRIMARY KEY', 'AUTO_INCREMENT'], description: 'Unique course identifier'},
+                {name: 'course_name', type: 'VARCHAR(100)', constraints: ['NOT NULL'], description: 'Name of the course'},
+                {name: 'dept_id', type: 'INT', constraints: ['FOREIGN KEY'], description: 'Department offering the course'},
+                {name: 'credits', type: 'INT', constraints: [], description: 'Credit hours for the course'},
+                {name: 'duration', type: 'INT', constraints: [], description: 'Course duration in weeks'},
+                {name: 'course_code', type: 'VARCHAR(20)', constraints: [], description: 'Course code/number'},
+                {name: 'description', type: 'TEXT', constraints: [], description: 'Course description'}
+            ],
+            primary_key: 'course_id',
+            foreign_keys: [
+                {column: 'dept_id', references_table: 'departments', references_column: 'dept_id'}
+            ],
+            indexes: ['dept_id', 'course_code'],
+            constraints: 2,
+            sample_query: 'SELECT c.*, d.dept_name FROM courses c LEFT JOIN departments d ON c.dept_id = d.dept_id ORDER BY c.course_name;'
+        },
+        'skill_tests': {
+            table_name: 'skill_tests',
+            table_description: 'Stores skill test configurations and details',
+            related_tables: [
+                {name: 'skills', purpose: 'Skill information'},
+                {name: 'student_test_results', purpose: 'Student test scores'}
+            ],
+            columns: [
+                {name: 'test_id', type: 'INT', constraints: ['PRIMARY KEY', 'AUTO_INCREMENT'], description: 'Unique test identifier'},
+                {name: 'skill_id', type: 'INT', constraints: ['FOREIGN KEY'], description: 'Associated skill'},
+                {name: 'total_marks', type: 'INT', constraints: [], description: 'Maximum marks for test'},
+                {name: 'duration', type: 'INT', constraints: [], description: 'Test duration in minutes'},
+                {name: 'description', type: 'TEXT', constraints: [], description: 'Test description'}
+            ],
+            primary_key: 'test_id',
+            foreign_keys: [
+                {column: 'skill_id', references_table: 'skills', references_column: 'skill_id'}
+            ],
+            indexes: ['skill_id'],
+            constraints: 1,
+            sample_query: 'SELECT st.*, sk.skill_name FROM skill_tests st JOIN skills sk ON st.skill_id = sk.skill_id ORDER BY st.test_id DESC;'
+        },
+        'interview_rounds': {
+            table_name: 'placement_status',
+            table_description: 'Tracks student interview/application pipeline status',
+            related_tables: [
+                {name: 'students', purpose: 'Student information'},
+                {name: 'companies', purpose: 'Company information'}
+            ],
+            columns: [
+                {name: 'status_id', type: 'INT', constraints: ['PRIMARY KEY', 'AUTO_INCREMENT'], description: 'Unique status record ID'},
+                {name: 'student_id', type: 'INT', constraints: ['FOREIGN KEY'], description: 'Student identifier'},
+                {name: 'status', type: 'VARCHAR(30)', constraints: [], description: 'Current status'},
+                {name: 'updated_on', type: 'DATE', constraints: [], description: 'Last update date'},
+                {name: 'application_date', type: 'DATE', constraints: [], description: 'Application date'},
+                {name: 'interview_date', type: 'DATE', constraints: [], description: 'Interview date'},
+                {name: 'interview_round', type: 'VARCHAR(50)', constraints: [], description: 'Interview round name'},
+                {name: 'current_status', type: 'VARCHAR(20)', constraints: [], description: 'Current placement status'},
+                {name: 'feedback', type: 'TEXT', constraints: [], description: 'Interview feedback'}
+            ],
+            primary_key: 'status_id',
+            foreign_keys: [
+                {column: 'student_id', references_table: 'students', references_column: 'student_id'}
+            ],
+            indexes: ['student_id', 'current_status'],
+            constraints: 1,
+            sample_query: 'SELECT ps.*, s.name as student_name FROM placement_status ps JOIN students s ON ps.student_id = s.student_id ORDER BY ps.status_id DESC;'
+        },
+        'students': {
+            table_name: 'students',
+            table_description: 'Main student information and personal details',
+            related_tables: [
+                {name: 'departments', purpose: 'Department information'},
+                {name: 'student_academics', purpose: 'Academic records'},
+                {name: 'placement_results', purpose: 'Placement outcomes'},
+                {name: 'student_skills', purpose: 'Student skill profiles'}
+            ],
+            columns: [
+                {name: 'student_id', type: 'INT', constraints: ['PRIMARY KEY', 'AUTO_INCREMENT'], description: 'Unique student identifier'},
+                {name: 'name', type: 'VARCHAR(50)', constraints: ['NOT NULL'], description: 'Student full name'},
+                {name: 'email', type: 'VARCHAR(100)', constraints: [], description: 'Email address'},
+                {name: 'phone', type: 'VARCHAR(20)', constraints: [], description: 'Phone number'},
+                {name: 'dept_id', type: 'INT', constraints: ['FOREIGN KEY'], description: 'Department ID'},
+                {name: 'passout_year', type: 'INT', constraints: [], description: 'Year of graduation'}
+            ],
+            primary_key: 'student_id',
+            foreign_keys: [
+                {column: 'dept_id', references_table: 'departments', references_column: 'dept_id'}
+            ],
+            indexes: ['email', 'dept_id'],
+            constraints: 1,
+            sample_query: 'SELECT s.*, d.dept_name FROM students s LEFT JOIN departments d ON s.dept_id = d.dept_id ORDER BY s.name;'
+        },
+        'placements': {
+            table_name: 'placement_results',
+            table_description: 'Final placement outcomes and job offers',
+            related_tables: [
+                {name: 'students', purpose: 'Student information'},
+                {name: 'companies', purpose: 'Company information'},
+                {name: 'placement_status', purpose: 'Application status tracking'}
+            ],
+            columns: [
+                {name: 'result_id', type: 'INT', constraints: ['PRIMARY KEY', 'AUTO_INCREMENT'], description: 'Unique placement record ID'},
+                {name: 'student_id', type: 'INT', constraints: ['FOREIGN KEY'], description: 'Student identifier'},
+                {name: 'company_id', type: 'INT', constraints: ['FOREIGN KEY'], description: 'Company identifier'},
+                {name: 'rank_no', type: 'INT', constraints: [], description: 'Placement rank'},
+                {name: 'status', type: 'VARCHAR(20)', constraints: [], description: 'Placement status'},
+                {name: 'position', type: 'VARCHAR(100)', constraints: [], description: 'Job position'},
+                {name: 'salary', type: 'DECIMAL(12,2)', constraints: [], description: 'Offered salary'},
+                {name: 'offer_date', type: 'DATE', constraints: [], description: 'Offer date'}
+            ],
+            primary_key: 'result_id',
+            foreign_keys: [
+                {column: 'student_id', references_table: 'students', references_column: 'student_id'},
+                {column: 'company_id', references_table: 'companies', references_column: 'company_id'}
+            ],
+            indexes: ['student_id', 'company_id', 'status'],
+            constraints: 2,
+            sample_query: 'SELECT pr.*, s.name as student_name, c.company_name FROM placement_results pr JOIN students s ON pr.student_id = s.student_id JOIN companies c ON pr.company_id = c.company_id ORDER BY pr.offer_date DESC;'
+        }
+    };
+
+    // Determine current page and set db info
+    const currentPath = window.location.pathname;
+    let pageType = '';
+    
+    if (currentPath.includes('/courses')) pageType = 'courses';
+    else if (currentPath.includes('/skill-tests')) pageType = 'skill_tests';
+    else if (currentPath.includes('/interview-rounds')) pageType = 'interview_rounds';
+    else if (currentPath.includes('/students')) pageType = 'students';
+    else if (currentPath.includes('/placements')) pageType = 'placements';
+
+    if (pageType && dbInfo[pageType]) {
+        // Store the info globally for the modal
+        window.currentDbInfo = dbInfo[pageType];
+    }
+});
+
+// Function to show modal with current page info
+function showDbInfo() {
+    if (window.currentDbInfo) {
+        // Update modal content with current page info
+        const modal = document.getElementById('dbInfoModal');
+        if (modal) {
+            // Update all the dynamic content
+            document.querySelector('#dbInfoModal .modal-title').innerHTML = 
+                `<i class="bi bi-database-check me-2"></i>Database Information - ${window.currentDbInfo.table_name}`;
+            
+            // You can add more dynamic updates here as needed
+            const modalInstance = new bootstrap.Modal(modal);
+            modalInstance.show();
+        }
+    }
+}
+</script>

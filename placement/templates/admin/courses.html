@@ -1,0 +1,95 @@
+{% extends "base_light.html" %}
+
+{% block title %}Manage Courses{% endblock %}
+
+{% block page_header %}
+<div class="d-flex justify-content-between align-items-start mb-4">
+    <div>
+        <h2 class="page-title-light">Courses</h2>
+        <p class="page-subtitle-light">View and manage offered courses</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('debug.live_view', table_name='courses') }}"
+            class="btn-sm-light btn-outline-info text-decoration-none" title="Latest Inserted Data">
+            <i class="bi bi-database-check"></i> Latest Inserted Data
+        </a>
+        <a href="{{ url_for('courses.create_course') }}" class="btn-primary-light">
+            <i class="bi bi-plus-circle"></i> Add Course
+        </a>
+        <button type="button" class="btn-info-light" onclick="showDbInfo()" title="View Database Information">
+            <i class="bi bi-database-check"></i> DB Info
+        </button>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="content-wrapper-light">
+    <!-- Search and Sort Form -->
+    <div class="card-light mb-4">
+        <form method="GET" action="{{ url_for('courses.courses') }}" class="d-flex align-items-center gap-2">
+            <input type="text" name="q" class="form-control-light flex-grow-1"
+                placeholder="Search courses by name or code…" value="{{ search_query }}">
+
+            <select name="sort_by" class="form-select-light" style="width: auto;">
+                <option value="course_id" {% if sort_by=='course_id' %}selected{% endif %}>Sort by ID</option>
+                <option value="course_name" {% if sort_by=='course_name' %}selected{% endif %}>Sort by Name</option>
+                <option value="course_code" {% if sort_by=='course_code' %}selected{% endif %}>Sort by Code</option>
+                <option value="credits" {% if sort_by=='credits' %}selected{% endif %}>Sort by Credits</option>
+                <option value="enrolled_students" {% if sort_by=='enrolled_students' %}selected{% endif %}>Sort by
+                    Capacity</option>
+            </select>
+            <select name="order" class="form-select-light" style="width: auto;">
+                <option value="asc" {% if order=='asc' %}selected{% endif %}>Ascending</option>
+                <option value="desc" {% if order=='desc' %}selected{% endif %}>Descending</option>
+            </select>
+
+            <button type="submit" class="btn-primary-light">
+                <i class="bi bi-search me-1"></i>Apply
+            </button>
+            {% if search_query or sort_by != 'course_id' or order != 'asc' %}
+            <a href="{{ url_for('courses.courses') }}" class="btn-link-light">Clear</a>
+            {% endif %}
+        </form>
+    </div>
+
+    <div class="card-light mb-4">
+        <h5 class="card-title-light mb-3">
+            <i class="bi bi-table"></i> Courses List
+        </h5>
+        {% if courses %}
+        <div class="table-responsive">
+            <table class="table-light">
+                <thead>
+                    <tr>
+                        <th>Course Code</th>
+                        <th>Course Name</th>
+                        <th>Credits</th>
+                        <th>Duration</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for course in courses %}
+                    <tr>
+                        <td><span class="badge-light">{{ course.course_code }}</span></td>
+                        <td>{{ course.course_name }}</td>
+                        <td>{{ course.credits }}</td>
+                        <td>{{ course.duration }} weeks</td>
+                        <td>
+                            <a href="#" class="btn-sm-light btn-primary"><i class="bi bi-pencil"></i> Edit</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="alert-info-light mb-0">
+            <i class="bi bi-info-circle"></i>
+            No courses found.
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

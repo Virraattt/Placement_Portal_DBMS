@@ -1,0 +1,88 @@
+{% extends "base_light.html" %}
+
+{% block title %}Add Internship{% endblock %}
+
+{% block page_header %}
+<div class="mb-4">
+    <h1 class="page-title-light">Add Internship</h1>
+    <p class="page-subtitle-light">Record a new student internship</p>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="content-wrapper-light">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card-light mb-4 flex-fill">
+                <h5 class="card-title-light mb-4">
+                    <i class="bi bi-briefcase text-primary border border-2 border-primary rounded-circle p-1 me-2" style="font-size: 1.1rem; border-color: #6366f1 !important;"></i>
+                    Internship Details
+                </h5>
+                <form method="POST" action="{{ url_for('internships.create_internship') }}">
+                    <div class="mb-3">
+                        <label for="title" class="form-label text-muted fw-bold small">Internship Title *</label>
+                        <input type="text" class="form-control-light placeholder-muted" id="title" name="title" placeholder="E.g. Software Engineering Intern" required>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="student_id" class="form-label text-muted fw-bold small">Student *</label>
+                            <select class="form-select-light" id="student_id" name="student_id" required>
+                                <option value="" disabled selected>Select a student</option>
+                                {% for s in students %}
+                                <option value="{{ s.student_id }}">{{ s.name }} ({{ s.email }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="company_id" class="form-label text-muted fw-bold small">Company *</label>
+                            <select class="form-select-light" id="company_id" name="company_id" required>
+                                <option value="" disabled selected>Select a company</option>
+                                {% for c in companies %}
+                                <option value="{{ c.company_id }}">{{ c.company_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="duration" class="form-label text-muted fw-bold small">Duration (Months) *</label>
+                            <input type="number" class="form-control-light placeholder-muted" id="duration" name="duration" placeholder="e.g. 6" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="stipend" class="form-label text-muted fw-bold small">Monthly Stipend</label>
+                            <input type="number" step="0.01" class="form-control-light placeholder-muted" id="stipend" name="stipend" placeholder="e.g. 25000">
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="start_date" class="form-label text-muted fw-bold small">Start Date</label>
+                            <input type="date" class="form-control-light" id="start_date" name="start_date">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="end_date" class="form-label text-muted fw-bold small">End Date</label>
+                            <input type="date" class="form-control-light" id="end_date" name="end_date">
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="description" class="form-label text-muted fw-bold small">Description / Notes</label>
+                        <textarea class="form-control-light placeholder-muted" id="description" name="description" rows="2" placeholder="Responsibilities or remarks..."></textarea>
+                    </div>
+
+                    <div class="d-flex gap-2 pt-3 border-top">
+                        <button type="submit" class="btn-primary-light flex-grow-1 py-2">
+                            <i class="bi bi-check-circle me-1"></i> Save Internship
+                        </button>
+                        <a href="{{ url_for('internships.internships') }}" class="btn-sm-light btn-outline-secondary flex-grow-1 text-center py-2 text-decoration-none" style="display:flex; align-items:center; justify-content:center;">
+                            <i class="bi bi-x-circle me-1"></i> Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

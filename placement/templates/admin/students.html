@@ -1,0 +1,163 @@
+{% extends "base_light.html" %}
+{% block title %}Manage Students{% endblock %}
+
+{% block page_header %}
+<div class="d-flex justify-content-between align-items-start mb-4">
+  <div>
+    <h2 class="page-title-light">Students
+      <span class="badge bg-secondary fs-6 ms-2">{{ total }}</span>
+    </h2>
+    <p class="page-subtitle-light">Page {{ page }} of {{ total_pages }} — 50 per page</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ request.url }}" class="btn-sm-light btn-outline-secondary" title="Refresh Data">
+      <i class="bi bi-arrow-clockwise"></i> Refresh
+    </a>
+    <a href="{{ url_for('debug.live_view', table_name='students') }}" class="btn-sm-light btn-outline-info" title="Latest Inserted Data">
+      <i class="bi bi-database-check"></i> Latest Inserted Data
+    </a>
+    <a href="{{ url_for('students.create_student') }}" class="btn-primary-light">
+      <i class="bi bi-plus-circle"></i> Add Student
+    </a>
+  </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="content-wrapper-light">
+  <!-- Search Bar -->
+  <div class="card-light mb-4">
+    <form method="GET" action="{{ url_for('students.students') }}" class="d-flex align-items-center gap-2">
+      <input type="text" name="q" class="form-control-light flex-grow-1"
+             placeholder="Search by name, email, or department…" value="{{ search_query }}">
+      
+      <select name="sort_by" class="form-select-light" style="width: auto;">
+        <option value="student_id" {% if sort_by == 'student_id' %}selected{% endif %}>Sort by ID</option>
+        <option value="name" {% if sort_by == 'name' %}selected{% endif %}>Sort by Name</option>
+        <option value="dept_name" {% if sort_by == 'dept_name' %}selected{% endif %}>Sort by Department</option>
+        <option value="passout_year" {% if sort_by == 'passout_year' %}selected{% endif %}>Sort by Year</option>
+      </select>
+      <select name="order" class="form-select-light" style="width: auto;">
+        <option value="asc" {% if order == 'asc' %}selected{% endif %}>Ascending</option>
+        <option value="desc" {% if order == 'desc' %}selected{% endif %}>Descending</option>
+      </select>
+
+      <button type="submit" class="btn-primary-light">
+        <i class="bi bi-search me-1"></i>Apply
+      </button>
+      {% if search_query %}
+      <a href="{{ url_for('students.students') }}" class="btn-link-light">Clear</a>
+      {% endif %}
+    </form>
+  </div>
+
+  <div class="card-light mb-4">
+    <h5 class="card-title-light mb-3">
+      <i class="bi bi-table"></i> Students List
+    </h5>
+
+    {% if students %}
+    <div class="table-responsive">
+      <table class="table-light">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Department</th>
+            <th>Year</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for student in students %}
+          <tr>
+            <td><span class="badge-light">{{ student.student_id }}</span></td>
+            <td>
+              <a href="{{ url_for('students.view_student', student_id=student.student_id) }}"
+                 class="text-decoration-none fw-semibold">
+                {{ student.name }}
+              </a>
+            </td>
+            <td>{{ student.email }}</td>
+            <td>{{ student.phone or '—' }}</td>
+            <td>{{ student.dept_name or 'N/A' }}</td>
+            <td>{{ student.passout_year or '—' }}</td>
+            <td>
+              <a href="{{ url_for('students.view_student', student_id=student.student_id) }}"
+                 class="btn-sm-light btn-outline-info me-1" title="View Profile">
+                <i class="bi bi-eye"></i>
+              </a>
+              <a href="{{ url_for('students.edit_student', student_id=student.student_id) }}"
+                 class="btn-sm-light btn-primary me-1">
+                <i class="bi bi-pencil"></i> Edit
+              </a>
+              <form method="POST"
+                    action="{{ url_for('students.delete_student', student_id=student.student_id) }}"
+                    style="display:inline;">
+                <button type="submit" class="btn-sm-light btn-danger"
+                        onclick="return confirm('Delete this student?')">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    {% if total_pages > 1 %}
+    <nav aria-label="Page navigation" class="mt-4">
+      <ul class="pagination-light justify-content-center">
+        {% if page > 1 %}
+        <li class="page-item-light">
+          <a class="page-link-light" href="{{ url_for('students.students', page=1, q=search_query, sort_by=sort_by, order=order) }}">
+            <i class="bi bi-chevron-double-left"></i> First
+          </a>
+        </li>
+        <li class="page-item-light">
+          <a class="page-link-light" href="{{ url_for('students.students', page=page-1, q=search_query, sort_by=sort_by, order=order) }}">
+            <i class="bi bi-chevron-left"></i> Prev
+          </a>
+        </li>
+        {% endif %}
+
+        {% for p in range([1, page-2]|max, [total_pages+1, page+3]|min) %}
+        <li class="page-item-light {% if p == page %}active{% endif %}">
+          <a class="page-link-light"
+             href="{{ url_for('students.students', page=p, q=search_query, sort_by=sort_by, order=order) }}">{{ p }}</a>
+        </li>
+        {% endfor %}
+
+        {% if page < total_pages %}
+        <li class="page-item-light">
+          <a class="page-link-light" href="{{ url_for('students.students', page=page+1, q=search_query, sort_by=sort_by, order=order) }}">
+            Next <i class="bi bi-chevron-right"></i>
+          </a>
+        </li>
+        <li class="page-item-light">
+          <a class="page-link-light" href="{{ url_for('students.students', page=total_pages, q=search_query, sort_by=sort_by, order=order) }}">
+            Last <i class="bi bi-chevron-double-right"></i>
+          </a>
+        </li>
+        {% endif %}
+      </ul>
+      <p class="text-center text-muted small mt-2">
+        Showing {{ students|length }} of {{ total }} students
+      </p>
+    </nav>
+    {% endif %}
+
+    {% else %}
+    <div class="alert-info-light mb-0">
+      <i class="bi bi-info-circle"></i>
+      No students found.
+      <a href="{{ url_for('students.create_student') }}" class="alert-link-light">Create one now</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

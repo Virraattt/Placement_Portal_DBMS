@@ -1,0 +1,60 @@
+{% extends "base_light.html" %}
+
+{% block title %}Add Course{% endblock %}
+
+{% block page_header %}
+<div class="mb-4">
+    <h1 class="page-title-light">Add Course</h1>
+    <p class="page-subtitle-light">Create a new course in the system</p>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="content-wrapper-light">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card-light mb-4 flex-fill">
+                <h5 class="card-title-light mb-4">
+                    <i class="bi bi-journal-plus text-primary border border-2 border-primary rounded-circle p-1 me-2" style="font-size: 1.1rem; border-color: #6366f1 !important;"></i>
+                    Course Information
+                </h5>
+                <form method="POST" action="{{ url_for('courses.create_course') }}">
+                    <div class="mb-3">
+                        <label for="course_name" class="form-label text-muted fw-bold small">Course Name *</label>
+                        <input type="text" class="form-control-light placeholder-muted" id="course_name" name="course_name" placeholder="E.g. Computer Networks" required>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="course_code" class="form-label text-muted fw-bold small">Course Code</label>
+                            <input type="text" class="form-control-light placeholder-muted" id="course_code" name="course_code" placeholder="CS302">
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="credits" class="form-label text-muted fw-bold small">Credits *</label>
+                            <input type="number" class="form-control-light placeholder-muted" id="credits" name="credits" placeholder="4" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="duration" class="form-label text-muted fw-bold small">Duration (weeks)</label>
+                            <input type="number" class="form-control-light placeholder-muted" id="duration" name="duration" placeholder="12">
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="description" class="form-label text-muted fw-bold small">Description</label>
+                        <textarea class="form-control-light placeholder-muted" id="description" name="description" rows="3" placeholder="Brief details about the course..."></textarea>
+                    </div>
+
+                    <div class="d-flex gap-2 pt-3 border-top">
+                        <button type="submit" class="btn-primary-light flex-grow-1 py-2">
+                            <i class="bi bi-check-circle me-1"></i> Create Course
+                        </button>
+                        <a href="{{ url_for('courses.courses') }}" class="btn-sm-light btn-outline-secondary flex-grow-1 text-center py-2 text-decoration-none" style="display:flex; align-items:center; justify-content:center;">
+                            <i class="bi bi-x-circle me-1"></i> Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

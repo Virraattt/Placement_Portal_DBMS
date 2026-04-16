@@ -1,0 +1,146 @@
+{% extends "base_light.html" %}
+{% block title %}Placement Results{% endblock %}
+
+{% block page_header %}
+<div class="d-flex justify-content-between align-items-start mb-4">
+  <div>
+    <h2 class="page-title-light">Placement Results
+      <span class="badge bg-secondary fs-6 ms-2">{{ total }}</span>
+    </h2>
+    <p class="page-subtitle-light">Page {{ page }} of {{ total_pages }}</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ request.url }}" class="btn-sm-light btn-outline-secondary" title="Refresh">
+      <i class="bi bi-arrow-clockwise"></i> Refresh
+    </a>
+    <a href="{{ url_for('debug.live_view', table_name='placement_results') }}" class="btn-sm-light btn-outline-info" title="Latest Inserted Data">
+      <i class="bi bi-database-check"></i> Latest Inserted Data
+    </a>
+    <a href="{{ url_for('placements.create_placement') }}" class="btn-primary-light">
+      <i class="bi bi-plus-circle"></i> Record Placement
+    </a>
+  </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="content-wrapper-light">
+  <!-- Search -->
+  <div class="card-light mb-4">
+    <form method="GET" action="{{ url_for('placements.placements') }}" class="d-flex align-items-center gap-2">
+      <input type="text" name="q" class="form-control-light flex-grow-1"
+             placeholder="Search by student name or company…" value="{{ search_query }}">
+      
+      <select name="sort_by" class="form-select-light" style="width: auto;">
+        <option value="result_id" {% if sort_by == 'result_id' %}selected{% endif %}>Sort by ID</option>
+        <option value="student_name" {% if sort_by == 'student_name' %}selected{% endif %}>Sort by Student</option>
+        <option value="company_name" {% if sort_by == 'company_name' %}selected{% endif %}>Sort by Company</option>
+        <option value="salary" {% if sort_by == 'salary' %}selected{% endif %}>Sort by Salary</option>
+        <option value="offer_date" {% if sort_by == 'offer_date' %}selected{% endif %}>Sort by Date</option>
+      </select>
+      <select name="order" class="form-select-light" style="width: auto;">
+        <option value="desc" {% if order == 'desc' %}selected{% endif %}>Descending</option>
+        <option value="asc" {% if order == 'asc' %}selected{% endif %}>Ascending</option>
+      </select>
+
+      <button type="submit" class="btn-primary-light"><i class="bi bi-search me-1"></i>Apply</button>
+      {% if search_query or sort_by != 'result_id' or order != 'desc' %}
+      <a href="{{ url_for('placements.placements') }}" class="btn-link-light">Clear</a>
+      {% endif %}
+    </form>
+  </div>
+
+  <div class="card-light mb-4">
+    <h5 class="card-title-light mb-3">
+      <i class="bi bi-table"></i> Placements List
+    </h5>
+
+    {% if placements %}
+    <div class="table-responsive">
+      <table class="table-light">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Student</th>
+            <th>Company</th>
+            <th>Position</th>
+            <th>Salary</th>
+            <th>Status</th>
+            <th>Offer Date</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in placements %}
+          <tr>
+            <td><span class="badge-light">{{ p.result_id }}</span></td>
+            <td>{{ p.student_name }}</td>
+            <td>{{ p.company_name }}</td>
+            <td>{{ p.position or '—' }}</td>
+            <td>
+              {% if p.salary %}
+                ₹{{ "{:,.0f}".format(p.salary) }}
+              {% else %}—{% endif %}
+            </td>
+            <td>
+              <span class="status-badge {{
+                'success' if p.status in ['accepted','joined','Placed','Selected']
+                else 'warning' if p.status in ['pending','Pending']
+                else 'secondary' }}">
+                {{ p.status|title }}
+              </span>
+            </td>
+            <td>{{ p.offer_date or '—' }}</td>
+            <td>
+              <form method="POST"
+                    action="{{ url_for('placements.delete_placement', result_id=p.result_id) }}"
+                    style="display:inline;">
+                <button type="submit" class="btn-sm-light btn-danger"
+                        onclick="return confirm('Delete this placement record?')">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    {% if total_pages > 1 %}
+    <nav class="mt-4">
+      <ul class="pagination-light justify-content-center">
+        {% if page > 1 %}
+        <li class="page-item-light">
+          <a class="page-link-light" href="{{ url_for('placements.placements', page=page-1, q=search_query, sort_by=sort_by, order=order) }}">
+            <i class="bi bi-chevron-left"></i> Prev
+          </a>
+        </li>
+        {% endif %}
+        {% for p in range([1, page-2]|max, [total_pages+1, page+3]|min) %}
+        <li class="page-item-light {% if p == page %}active{% endif %}">
+          <a class="page-link-light" href="{{ url_for('placements.placements', page=p, q=search_query, sort_by=sort_by, order=order) }}">{{ p }}</a>
+        </li>
+        {% endfor %}
+        {% if page < total_pages %}
+        <li class="page-item-light">
+          <a class="page-link-light" href="{{ url_for('placements.placements', page=page+1, q=search_query, sort_by=sort_by, order=order) }}">
+            Next <i class="bi bi-chevron-right"></i>
+          </a>
+        </li>
+        {% endif %}
+      </ul>
+    </nav>
+    {% endif %}
+
+    {% else %}
+    <div class="alert-info-light mb-0">
+      <i class="bi bi-info-circle"></i>
+      No placements recorded.
+      <a href="{{ url_for('placements.create_placement') }}" class="alert-link-light">Record one now</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
